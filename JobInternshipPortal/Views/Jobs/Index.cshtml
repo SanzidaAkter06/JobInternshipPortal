@@ -1,0 +1,89 @@
+﻿@model List<JobInternshipPortal.Models.JobPost>
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = "Browse Jobs & Internships";
+    var selectedType = ViewBag.Type as JobType?;
+}
+
+<div class="p-4 p-md-5 mb-4 bg-primary-subtle rounded-3">
+    <h1 class="fw-bold">Find your next job or internship</h1>
+    <p class="fs-5 text-body-secondary mb-4">Browse openings from companies and apply with your profile.</p>
+
+    <form asp-action="Index" method="get" class="row g-2 align-items-end bg-white p-3 rounded-3 border">
+        <div class="col-md-4">
+            <label for="keyword" class="form-label small fw-semibold">Keyword</label>
+            <input type="text" id="keyword" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="e.g. ASP.NET, Data Analyst" />
+        </div>
+        <div class="col-md-2">
+            <label for="location" class="form-label small fw-semibold">Location</label>
+            <input type="text" id="location" name="location" value="@ViewBag.Location" class="form-control" placeholder="e.g. Dhaka" />
+        </div>
+        <div class="col-md-2">
+            <label for="type" class="form-label small fw-semibold">Type</label>
+            <select id="type" name="type" class="form-select">
+                <option value="">All types</option>
+                <option value="Job" selected="@(selectedType == JobType.Job)">Job</option>
+                <option value="Internship" selected="@(selectedType == JobType.Internship)">Internship</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="categoryId" class="form-label small fw-semibold">Category</label>
+            <select id="categoryId" name="categoryId" asp-items="ViewBag.Categories" class="form-select">
+                <option value="">All categories</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Latest openings</h2>
+    <span class="text-muted">
+        @Model.Count result(s)
+        <a asp-action="Index" class="ms-2">Clear filters</a>
+    </span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No openings match your search right now. Try different filters.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var job in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            @if (job.Type == JobType.Job)
+                            {
+                                <span class="badge text-bg-primary">Job</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">Internship</span>
+                            }
+                            <small class="text-muted">Deadline: @job.Deadline.ToString("dd MMM yyyy")</small>
+                        </div>
+
+                        <h5 class="card-title mb-1">@job.Title</h5>
+                        <p class="text-muted mb-3">@job.CompanyProfile?.CompanyName</p>
+
+                        <p class="mb-1 small"><strong>Location:</strong> @job.Location</p>
+                        @if (!string.IsNullOrEmpty(job.Salary))
+                        {
+                            <p class="mb-1 small"><strong>Salary:</strong> @job.Salary</p>
+                        }
+                        <p class="mb-3 small"><strong>Category:</strong> @job.Category?.Name</p>
+
+                        <a asp-action="Details" asp-route-id="@job.Id" class="btn btn-outline-primary mt-auto">View details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

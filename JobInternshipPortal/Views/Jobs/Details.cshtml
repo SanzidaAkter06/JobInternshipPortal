@@ -1,0 +1,156 @@
+﻿@model JobInternshipPortal.Models.JobPost
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = Model.Title;
+    bool isOpen = ViewBag.IsOpen;
+    bool hasProfile = ViewBag.HasProfile;
+    bool hasCv = ViewBag.HasCv;
+    bool alreadyApplied = ViewBag.AlreadyApplied;
+    var returnUrl = Url.Action("Details", "Jobs", new { id = Model.Id });
+}
+
+<a asp-action="Index" class="d-inline-block mb-3 text-decoration-none">← Back to all openings</a>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <!-- Left side: job information -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="mb-2">
+                    @if (Model.Type == JobType.Job)
+                    {
+                        <span class="badge text-bg-primary">Job</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Internship</span>
+                    }
+                    <span class="badge text-bg-light border">@Model.Category?.Name</span>
+                </div>
+
+                <h1 class="h2 fw-bold mb-1">@Model.Title</h1>
+                <p class="fs-5 text-muted mb-4">@Model.CompanyProfile?.CompanyName</p>
+
+                <div class="row g-3 p-3 mb-4 bg-light border rounded">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Location</div>
+                        <div class="fw-semibold">@Model.Location</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Salary / Stipend</div>
+                        <div class="fw-semibold">@(string.IsNullOrEmpty(Model.Salary) ? "Not mentioned" : Model.Salary)</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Deadline</div>
+                        <div class="fw-semibold">@Model.Deadline.ToString("dd MMM yyyy")</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="small text-muted">Posted on</div>
+                        <div class="fw-semibold">@Model.PostedAt.ToString("dd MMM yyyy")</div>
+                    </div>
+                </div>
+
+                <h2 class="h5 fw-bold">About the role</h2>
+                <p style="white-space: pre-line;">@Model.Description</p>
+
+                @if (!string.IsNullOrEmpty(Model.Requirements))
+                {
+                    <h2 class="h5 fw-bold mt-4">Requirements</h2>
+                    <p style="white-space: pre-line;">@Model.Requirements</p>
+                }
+            </div>
+        </div>
+
+        @if (Model.CompanyProfile != null)
+        {
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold">About @Model.CompanyProfile.CompanyName</h2>
+                    @if (!string.IsNullOrEmpty(Model.CompanyProfile.Description))
+                    {
+                        <p style="white-space: pre-line;">@Model.CompanyProfile.Description</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.CompanyProfile.Location))
+                    {
+                        <p class="mb-1"><strong>Location:</strong> @Model.CompanyProfile.Location</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.CompanyProfile.Website))
+                    {
+                        <p class="mb-0"><strong>Website:</strong> <a href="@Model.CompanyProfile.Website" target="_blank" rel="noopener">@Model.CompanyProfile.Website</a></p>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Right side: apply box -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                @if (!isOpen)
+                {
+                    <h2 class="h5 fw-bold">Applications closed</h2>
+                    <p class="text-muted mb-0">This post is no longer accepting applications.</p>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <h2 class="h5 fw-bold">Want to apply?</h2>
+                    <p class="text-muted">Log in with a student account to apply for this post.</p>
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@returnUrl" class="btn btn-primary w-100 mb-2">Log in</a>
+                    <a asp-area="Identity" asp-page="/Account/Register" asp-route-returnUrl="@returnUrl" class="btn btn-outline-primary w-100">Create an account</a>
+                }
+                else if (!User.IsInRole("Student"))
+                {
+                    <h2 class="h5 fw-bold">Student accounts only</h2>
+                    <p class="text-muted mb-0">Only students can apply for jobs and internships.</p>
+                }
+                else if (alreadyApplied)
+                {
+                    <h2 class="h5 fw-bold text-success">You have already applied</h2>
+                    <p class="text-muted">You can follow the status of your application in My Applications.</p>
+                    <a asp-controller="Student" asp-action="MyApplications" class="btn btn-primary w-100">Go to My Applications</a>
+                }
+                else if (!hasProfile)
+                {
+                    <h2 class="h5 fw-bold">Complete your profile</h2>
+                    <p class="text-muted">Please fill in your profile before applying.</p>
+                    <a asp-controller="Student" asp-action="Profile" class="btn btn-primary w-100">Go to My Profile</a>
+                }
+                else
+                {
+                    <h2 class="h5 fw-bold">Apply for this post</h2>
+                    <p class="text-muted small">Your profile will be sent to the company.</p>
+
+                    <form asp-controller="Student" asp-action="Apply" method="post">
+                        <input type="hidden" name="jobPostId" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label for="coverLetter" class="form-label fw-semibold">Cover letter</label>
+                            <textarea id="coverLetter" name="coverLetter" class="form-control" rows="6" maxlength="2000"
+                                  placeholder="Write a few lines about why you are a good fit..."></textarea>
+                        </div>
+
+                        @if (hasCv)
+                        {
+                            <p class="small text-success">Your CV from your profile will be shared.</p>
+                        }
+                        else
+                        {
+                            <p class="small text-danger">
+                                You have not uploaded a CV yet.
+                                <a asp-controller="Student" asp-action="Profile">Upload it in My Profile</a>
+                            </p>
+                        }
+
+                        <button type="submit" class="btn btn-primary w-100">Apply now</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

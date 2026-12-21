@@ -1,0 +1,114 @@
+﻿@model List<JobInternshipPortal.Models.JobApplication>
+@using JobInternshipPortal.Models
+@{
+    var job = (JobPost)ViewBag.Job;
+    ViewData["Title"] = "Applicants - " + job.Title;
+}
+
+@functions {
+    // Picks a badge color for each status
+    string BadgeClass(ApplicationStatus status) => status switch
+    {
+        ApplicationStatus.Pending => "text-bg-secondary",
+        ApplicationStatus.Shortlisted => "text-bg-primary",
+        ApplicationStatus.Accepted => "text-bg-success",
+        ApplicationStatus.Rejected => "text-bg-danger",
+        _ => "text-bg-light"
+    };
+}
+
+<a asp-action="MyJobs" class="d-inline-block mb-3 text-decoration-none">← Back to My Job Posts</a>
+
+<h1 class="mb-1">Applicants</h1>
+<p class="text-muted mb-4">
+    <strong>@job.Title</strong> · @job.Type · Deadline: @job.Deadline.ToString("dd MMM yyyy")
+</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No one has applied to this post yet.</div>
+}
+else
+{
+    <p class="mb-3">
+        <span class="badge text-bg-dark">Total: @Model.Count</span>
+        <span class="badge text-bg-secondary">Pending: @Model.Count(a => a.Status == ApplicationStatus.Pending)</span>
+        <span class="badge text-bg-primary">Shortlisted: @Model.Count(a => a.Status == ApplicationStatus.Shortlisted)</span>
+        <span class="badge text-bg-success">Accepted: @Model.Count(a => a.Status == ApplicationStatus.Accepted)</span>
+        <span class="badge text-bg-danger">Rejected: @Model.Count(a => a.Status == ApplicationStatus.Rejected)</span>
+    </p>
+
+    <div class="table-responsive">
+        <table class="table align-middle bg-white border">
+            <thead class="table-light">
+                <tr>
+                    <th>Applicant</th>
+                    <th>CGPA</th>
+                    <th>Skills</th>
+                    <th>Applied on</th>
+                    <th>Cover letter</th>
+                    <th>CV</th>
+                    <th>Status</th>
+                    <th>Change status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    var student = app.StudentProfile;
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@student?.FullName</div>
+                            <div class="small text-muted">@student?.University @(string.IsNullOrEmpty(student?.Department) ? "" : "· " + student.Department)</div>
+                        </td>
+                        <td>@(student?.CGPA?.ToString("0.00") ?? "-")</td>
+                        <td class="small" style="max-width: 200px;">@(string.IsNullOrEmpty(student?.Skills) ? "-" : student.Skills)</td>
+                        <td class="text-nowrap">@app.AppliedAt.ToString("dd MMM yyyy")</td>
+                        <td style="max-width: 280px;">
+                            @if (string.IsNullOrEmpty(app.CoverLetter))
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                <details>
+                                    <summary class="small">Read</summary>
+                                    <div class="small mt-1" style="white-space: pre-line;">@app.CoverLetter</div>
+                                </details>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            @if (!string.IsNullOrEmpty(student?.CvPath))
+                            {
+                                <a asp-action="ApplicantCv" asp-route-id="@app.Id" target="_blank">View CV</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">No CV</span>
+                            }
+                        </td>
+                        <td><span class="badge @BadgeClass(app.Status)">@app.Status</span></td>
+                        <td>
+                            <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="applicationId" value="@app.Id" />
+                                <select name="status" class="form-select form-select-sm" style="min-width: 130px;"
+                                        aria-label="Status for @student?.FullName">
+                                    @foreach (var s in Enum.GetValues<ApplicationStatus>())
+                                    {
+                                        <option value="@s" selected="@(s == app.Status)">@s</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

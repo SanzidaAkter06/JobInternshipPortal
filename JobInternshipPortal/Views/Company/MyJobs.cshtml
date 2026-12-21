@@ -1,0 +1,83 @@
+﻿@model List<JobInternshipPortal.Models.JobPost>
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = "My Job Posts";
+    var counts = ViewBag.ApplicantCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="mb-0">My Job Posts</h1>
+    <a asp-action="CreateJob" class="btn btn-primary">+ Post a new job</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You have not posted any jobs yet. Click "Post a new job" to create your first one.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white border">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Deadline</th>
+                    <th>Applicants</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@job.Title</td>
+                        <td>
+                            @if (job.Type == JobType.Job)
+                            {
+                                <span class="badge text-bg-primary">Job</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">Internship</span>
+                            }
+                        </td>
+                        <td>@job.Category?.Name</td>
+                        <td>@job.Deadline.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <a asp-action="Applicants" asp-route-id="@job.Id" class="btn btn-sm btn-outline-dark">
+                                @(counts.ContainsKey(job.Id) ? counts[job.Id] : 0) applicant(s)
+                            </a>
+                        </td>
+                        <td>
+                            @if (job.IsActive)
+                            {
+                                <span class="badge text-bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="DeleteJob" asp-route-id="@job.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this job post? All its applications will also be deleted.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

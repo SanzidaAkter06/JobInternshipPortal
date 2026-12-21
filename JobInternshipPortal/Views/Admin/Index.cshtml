@@ -1,0 +1,103 @@
+﻿@model List<JobInternshipPortal.Models.JobPost>
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var counts = ViewBag.ApplicantCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<h1 class="mb-1">Admin Dashboard</h1>
+<p class="text-muted mb-4">An overview of the whole portal.</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <div class="text-muted">Students</div>
+            <div class="display-6 fw-bold">@ViewBag.StudentCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <div class="text-muted">Companies</div>
+            <div class="display-6 fw-bold">@ViewBag.CompanyCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <div class="text-muted">Open posts</div>
+            <div class="display-6 fw-bold">@ViewBag.OpenPostCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <div class="text-muted">Applications</div>
+            <div class="display-6 fw-bold">@ViewBag.ApplicationCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Categories" class="btn btn-outline-primary">Manage categories</a>
+    <a asp-action="Users" class="btn btn-outline-primary">View all users</a>
+</div>
+
+<h2 class="h4 mb-3">All job posts</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No job posts yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white border">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Company</th>
+                    <th>Type</th>
+                    <th>Posted</th>
+                    <th>Deadline</th>
+                    <th>Applicants</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var post in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@post.Id" class="text-decoration-none">@post.Title</a>
+                        </td>
+                        <td>@post.CompanyProfile?.CompanyName</td>
+                        <td>@post.Type</td>
+                        <td class="text-nowrap">@post.PostedAt.ToString("dd MMM yyyy")</td>
+                        <td class="text-nowrap">@post.Deadline.ToString("dd MMM yyyy")</td>
+                        <td>@(counts.ContainsKey(post.Id) ? counts[post.Id] : 0)</td>
+                        <td>
+                            @if (post.IsActive && post.Deadline >= DateTime.Today)
+                            {
+                                <span class="badge text-bg-success">Open</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-secondary">Closed</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="DeletePost" asp-route-id="@post.Id" method="post"
+                                  onsubmit="return confirm('Remove this post? All its applications will also be deleted.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
