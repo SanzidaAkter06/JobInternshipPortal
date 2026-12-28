@@ -1,0 +1,133 @@
+﻿@model List<JobInternshipPortal.Models.JobPost>
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Top section -->
+<section class="p-4 p-md-5 mb-5 bg-primary-subtle rounded-3">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold">Find your next job or internship</h1>
+            <p class="fs-5 text-body-secondary">
+                JobInternshipPortal connects students with companies. Students build a profile and apply in one click.
+                Companies post openings and review applicants in one place.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (User.IsInRole("Company"))
+                {
+                    <a asp-controller="Company" asp-action="CreateJob" class="btn btn-primary btn-lg">Post a new job</a>
+                    <a asp-controller="Company" asp-action="MyJobs" class="btn btn-outline-primary btn-lg">My Job Posts</a>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Go to Dashboard</a>
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-outline-primary btn-lg">Browse openings</a>
+                }
+                else if (User.IsInRole("Student"))
+                {
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-lg">Browse openings</a>
+                    <a asp-controller="Student" asp-action="MyApplications" class="btn btn-outline-primary btn-lg">My Applications</a>
+                }
+                else
+                {
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-primary btn-lg">Browse openings</a>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">Create an account</a>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="row g-3">
+                <div class="col-4 col-lg-12">
+                    <div class="card p-3 text-center text-lg-start">
+                        <div class="fs-2 fw-bold">@ViewBag.OpenJobs</div>
+                        <div class="text-muted">Open jobs</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-12">
+                    <div class="card p-3 text-center text-lg-start">
+                        <div class="fs-2 fw-bold">@ViewBag.OpenInternships</div>
+                        <div class="text-muted">Open internships</div>
+                    </div>
+                </div>
+                <div class="col-4 col-lg-12">
+                    <div class="card p-3 text-center text-lg-start">
+                        <div class="fs-2 fw-bold">@ViewBag.CompanyCount</div>
+                        <div class="text-muted">Companies</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="mb-5">
+    <h2 class="h4 mb-3">How it works</h2>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-3 fw-bold text-primary">1</div>
+                <h3 class="h5">Create your profile</h3>
+                <p class="text-muted mb-0">Register as a student, add your university, skills and upload your CV.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-3 fw-bold text-primary">2</div>
+                <h3 class="h5">Apply to openings</h3>
+                <p class="text-muted mb-0">Search jobs and internships by keyword, type, location or category, then apply.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <div class="fs-3 fw-bold text-primary">3</div>
+                <h3 class="h5">Track your status</h3>
+                <p class="text-muted mb-0">See when a company shortlists, accepts or rejects your application.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest openings -->
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Latest openings</h2>
+        <a asp-controller="Jobs" asp-action="Index">View all →</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No openings yet. Please check back soon.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var job in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                @if (job.Type == JobType.Job)
+                                {
+                                    <span class="badge text-bg-primary">Job</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Internship</span>
+                                }
+                                <small class="text-muted">Deadline: @job.Deadline.ToString("dd MMM yyyy")</small>
+                            </div>
+                            <h3 class="h5 card-title mb-1">@job.Title</h3>
+                            <p class="text-muted mb-2">@job.CompanyProfile?.CompanyName</p>
+                            <p class="small mb-3"><strong>Location:</strong> @job.Location</p>
+                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-outline-primary mt-auto">View details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

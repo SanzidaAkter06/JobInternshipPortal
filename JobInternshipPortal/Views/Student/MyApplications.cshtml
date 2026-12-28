@@ -1,0 +1,95 @@
+﻿@model List<JobInternshipPortal.Models.JobApplication>
+@using JobInternshipPortal.Models
+@{
+    ViewData["Title"] = "My Applications";
+}
+
+@functions {
+    // Picks a badge color for each status
+    string BadgeClass(ApplicationStatus status) => status switch
+    {
+        ApplicationStatus.Pending => "text-bg-secondary",
+        ApplicationStatus.Shortlisted => "text-bg-primary",
+        ApplicationStatus.Accepted => "text-bg-success",
+        ApplicationStatus.Rejected => "text-bg-danger",
+        _ => "text-bg-light"
+    };
+}
+
+<h1 class="mb-1">My Applications</h1>
+<p class="text-muted mb-4">Track the status of every job and internship you applied to.</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You have not applied to any posts yet.
+        <a asp-controller="Jobs" asp-action="Index">Browse openings</a>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md">
+            <div class="card p-3"><div class="text-muted small">Total applied</div><div class="fs-3 fw-bold">@Model.Count</div></div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card p-3"><div class="text-muted small">Pending</div><div class="fs-3 fw-bold">@Model.Count(a => a.Status == ApplicationStatus.Pending)</div></div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card p-3"><div class="text-muted small">Shortlisted</div><div class="fs-3 fw-bold">@Model.Count(a => a.Status == ApplicationStatus.Shortlisted)</div></div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card p-3"><div class="text-muted small">Accepted</div><div class="fs-3 fw-bold">@Model.Count(a => a.Status == ApplicationStatus.Accepted)</div></div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card p-3"><div class="text-muted small">Rejected</div><div class="fs-3 fw-bold">@Model.Count(a => a.Status == ApplicationStatus.Rejected)</div></div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white border">
+            <thead class="table-light">
+                <tr>
+                    <th>Position</th>
+                    <th>Company</th>
+                    <th>Type</th>
+                    <th>Applied on</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@app.JobPost?.Title</td>
+                        <td>@app.JobPost?.CompanyProfile?.CompanyName</td>
+                        <td>@app.JobPost?.Type</td>
+                        <td>@app.AppliedAt.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge @BadgeClass(app.Status)">@app.Status</span></td>
+                        <td class="text-nowrap">
+                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@app.JobPostId" class="btn btn-sm btn-outline-primary">View job</a>
+                            @if (app.Status == ApplicationStatus.Pending)
+                            {
+                                <form asp-action="Withdraw" asp-route-id="@app.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Withdraw this application?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small">You can withdraw an application only while it is still Pending.</p>
+}

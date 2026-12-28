@@ -1,0 +1,73 @@
+﻿@model List<JobInternshipPortal.Models.Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+    var postCounts = ViewBag.PostCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<a asp-action="Index" class="d-inline-block mb-3 text-decoration-none">← Back to Dashboard</a>
+
+<h1 class="mb-4">Manage Categories</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Add a new category</h2>
+                <form asp-action="AddCategory" method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Category name</label>
+                        <input type="text" id="name" name="name" class="form-control" maxlength="100" required
+                               placeholder="e.g. Networking" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="table-responsive">
+            <table class="table align-middle bg-white border">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Posts</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        var used = postCounts.ContainsKey(category.Id) ? postCounts[category.Id] : 0;
+                        <tr>
+                            <td class="fw-semibold">@category.Name</td>
+                            <td>@used</td>
+                            <td>
+                                @if (used == 0)
+                                {
+                                    <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post"
+                                          onsubmit="return confirm('Delete this category?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">In use</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

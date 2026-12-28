@@ -1,0 +1,38 @@
+﻿@model List<(string Email, string Role)>
+@{
+    ViewData["Title"] = "All Users";
+    int number = 1;
+}
+
+<a asp-action="Index" class="d-inline-block mb-3 text-decoration-none">← Back to Dashboard</a>
+
+<h1 class="mb-1">All Users</h1>
+<p class="text-muted mb-4">@Model.Count account(s) in the portal.</p>
+
+<div class="table-responsive" style="max-width: 700px;">
+    <table class="table align-middle bg-white border">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Email</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                var badge = user.Role switch
+                {
+                    "Admin" => "text-bg-warning",
+                    "Company" => "text-bg-info",
+                    _ => "text-bg-primary"
+                };
+                <tr>
+                    <td>@(number++)</td>
+                    <td>@user.Email</td>
+                    <td><span class="badge @badge">@user.Role</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
